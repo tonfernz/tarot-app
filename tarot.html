@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ไพ่ทาโรต์ดูดวง</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Sarabun:wght@300;400;500&display=swap');
+
+  :root {
+    --cream:      #F7EDD8;
+    --cream-dark: #EDD9B3;
+    --tan:        #C9A97A;
+    --brown:      #8B6347;
+    --brown-dark: #5C3D2E;
+    --espresso:   #3A2215;
+    --gold:       #C4A04A;
+    --shadow:     rgba(58,34,21,.18);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background: var(--cream);
+    background-image:
+      radial-gradient(ellipse at 20% 0%,  #e8cfa0 0%, transparent 55%),
+      radial-gradient(ellipse at 80% 100%, #d4b896 0%, transparent 55%);
+    font-family: 'Sarabun', sans-serif;
+    color: var(--espresso);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ── Header ── */
+  header {
+    text-align: center;
+    padding: 2.5rem 1rem 1.5rem;
+    width: 100%;
+  }
+  .header-ornament {
+    font-size: 1.1rem;
+    letter-spacing: .5em;
+    color: var(--tan);
+    text-transform: uppercase;
+    margin-bottom: .4rem;
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    color: var(--brown-dark);
+    line-height: 1.2;
+  }
+  header p {
+    margin-top: .5rem;
+    color: var(--brown);
+    font-size: .95rem;
+    font-weight: 300;
+    letter-spacing: .04em;
+  }
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 1.2rem auto;
+    max-width: 320px;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--tan);
+    opacity: .6;
+  }
+  .divider-icon { color: var(--gold); font-size: 1.1rem; }
+
+  /* ── Spread Selector ── */
+  .spread-section {
+    width: 100%;
+    max-width: 640px;
+    padding: 0 1rem 1.5rem;
+    text-align: center;
+  }
+  .spread-label {
+    font-size: .85rem;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--brown);
+    margin-bottom: 1rem;
+  }
+  .spread-buttons {
+    display: flex;
+    justify-content: center;
+    gap: .75rem;
+    flex-wrap: wrap;
+  }
+  .spread-btn {
+    cursor: pointer;
+    background: transparent;
+    border: 1.5px solid var(--tan);
+    border-radius: 50px;
+    padding: .55rem 1.5rem;
+    font-family: 'Sarabun', sans-serif;
+    font-size: .9rem;
+    color: var(--brown-dark);
+    transition: all .25s;
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+  }
+  .spread-btn:hover { background: var(--cream-dark); border-color: var(--brown); }
+  .spread-btn.active {
+    background: var(--brown-dark);
+    border-color: var(--brown-dark);
+    color: var(--cream);
+    box-shadow: 0 4px 14px var(--shadow);
+  }
+
+  .instruction {
+    font-size: .88rem;
+    color: var(--brown);
+    margin-bottom: 1.8rem;
+    font-style: italic;
+    min-height: 1.3em;
+  }
+
+  /* ── Stage ── */
+  .stage {
+    width: 100%;
+    max-width: 960px;
+    padding: 0 1rem 2.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  /* ── Deck ── */
+  .deck-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+  .deck-pile {
+    position: relative;
+    width: 110px;
+    height: 190px;
+    cursor: pointer;
+  }
+  .pile-card {
+    position: absolute;
+    width: 110px;
+    height: 190px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2px solid var(--gold);
+    box-shadow: 0 3px 10px var(--shadow);
+    transition: transform .2s;
+  }
+  .pile-card img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .pile-card:nth-child(1) { transform: translate(-3px,-3px) rotate(-2deg); }
+  .pile-card:nth-child(2) { transform: translate(0,0); }
+  .pile-card:nth-child(3) { transform: translate(3px,3px) rotate(2deg); }
+  .deck-pile:hover .pile-card:nth-child(1) { transform: translate(-6px,-6px) rotate(-3deg); }
+  .deck-pile:hover .pile-card:nth-child(3) { transform: translate(6px,6px) rotate(3deg); }
+
+  .draw-btn {
+    background: var(--brown-dark);
+    color: var(--cream);
+    border: none;
+    border-radius: 50px;
+    padding: .7rem 2.2rem;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 1rem;
+    cursor: pointer;
+    box-shadow: 0 4px 14px var(--shadow);
+    transition: all .25s;
+    letter-spacing: .03em;
+  }
+  .draw-btn:hover { background: var(--espresso); transform: translateY(-2px); }
+  .draw-btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+
+  /* ── Spread area ── */
+  .spread-area {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.4rem;
+    width: 100%;
+    min-height: 220px;
+  }
+
+  /* ── Card slot ── */
+  .card-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .5rem;
+    animation: fadeInUp .4s ease both;
+  }
+  .card-pos-label {
+    font-size: .72rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--tan);
+  }
+
+  /* ── Card flip ── */
+  .card-wrapper {
+    perspective: 900px;
+    width: 110px;
+    height: 190px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform .65s cubic-bezier(.4,.2,.2,1);
+  }
+  .card-wrapper.flipped .card-inner { transform: rotateY(180deg); }
+
+  .card-back, .card-face {
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border: 2px solid var(--gold);
+    box-shadow: 0 5px 18px var(--shadow);
+    overflow: hidden;
+  }
+
+  /* Back — real image */
+  .card-back img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* Face — full image, no crop */
+  .card-face {
+    transform: rotateY(180deg);
+    background: #fff;
+  }
+  .card-face img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* Name below card */
+  .card-name-below {
+    text-align: center;
+    line-height: 1.3;
+  }
+  .card-name-below .name-th {
+    font-size: .7rem;
+    font-weight: 500;
+    color: var(--brown-dark);
+    display: block;
+  }
+  .card-name-below .name-en {
+    font-family: 'Playfair Display', serif;
+    font-size: .58rem;
+    color: var(--tan);
+    font-style: italic;
+    display: block;
+  }
+
+  /* ── Reading panel ── */
+  .reading-panel {
+    width: 100%;
+    max-width: 800px;
+    background: rgba(255,255,255,.55);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(196,160,74,.3);
+    border-radius: 16px;
+    padding: 1.8rem;
+    box-shadow: 0 4px 24px var(--shadow);
+    display: none;
+  }
+  .reading-panel.visible { display: block; }
+  .reading-panel h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    color: var(--brown-dark);
+    margin-bottom: 1rem;
+  }
+
+  .reading-item {
+    border-bottom: 1px solid rgba(196,160,74,.22);
+    padding: .85rem 0;
+    animation: fadeInUp .4s ease both;
+  }
+  .reading-item:last-child { border-bottom: none; }
+  .reading-header {
+    display: flex;
+    align-items: baseline;
+    gap: .6rem;
+    margin-bottom: .3rem;
+    flex-wrap: wrap;
+  }
+  .reading-pos   { font-size: .72rem; color: var(--tan); letter-spacing: .08em; text-transform: uppercase; }
+  .reading-name  { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--brown-dark); }
+  .reading-suit  { font-size: .72rem; color: var(--brown); opacity: .75; }
+  .reading-text  { font-size: .9rem; color: var(--brown); line-height: 1.65; }
+
+  .reading-summary {
+    margin-top: 1.2rem;
+    padding: 1rem 1.1rem;
+    background: var(--cream-dark);
+    border-radius: 10px;
+    font-size: .9rem;
+    color: var(--brown-dark);
+    line-height: 1.75;
+    font-style: italic;
+    display: none;
+  }
+  .reading-summary.visible { display: block; }
+
+  .reset-btn {
+    background: transparent;
+    border: 1.5px solid var(--tan);
+    border-radius: 50px;
+    padding: .55rem 1.8rem;
+    font-family: 'Sarabun', sans-serif;
+    font-size: .9rem;
+    color: var(--brown-dark);
+    cursor: pointer;
+    transition: all .25s;
+  }
+  .reset-btn:hover { background: var(--cream-dark); border-color: var(--brown); }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 480px) {
+    .card-wrapper { width: 80px; height: 138px; }
+    .deck-pile { width: 80px; height: 138px; }
+    .pile-card { width: 80px; height: 138px; }
+    .spread-area { gap: .6rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-ornament">✦ &nbsp; Tarot &nbsp; ✦</div>
+  <h1>ไพ่ทาโรต์ดูดวง</h1>
+  <p>หยุดนิ่ง ผ่อนคลาย แล้วเปิดใจรับสารจากจักรวาล</p>
+  <div class="divider"><span class="divider-icon">☽ ✦ ☾</span></div>
+</header>
+
+<div class="spread-section">
+  <div class="spread-label">เลือกรูปแบบการเปิดไพ่</div>
+  <div class="spread-buttons">
+    <button class="spread-btn active" data-spread="1">🌙 1 ใบ &nbsp;<small style="opacity:.7">คำถามเดียว</small></button>
+    <button class="spread-btn" data-spread="3">🌿 3 ใบ &nbsp;<small style="opacity:.7">อดีต · ปัจจุบัน · อนาคต</small></button>
+    <button class="spread-btn" data-spread="5">✨ 5 ใบ &nbsp;<small style="opacity:.7">ครอสสเปรด</small></button>
+  </div>
+</div>
+
+<div class="stage">
+  <div class="instruction" id="instruction">ตั้งใจนึกถึงคำถามที่ต้องการ แล้วกดหยิบไพ่</div>
+
+  <div class="deck-area">
+    <div class="deck-pile" id="deckPile">
+      <div class="pile-card"><img src="BackCard.png" alt="deck"></div>
+      <div class="pile-card"><img src="BackCard.png" alt="deck"></div>
+      <div class="pile-card"><img src="BackCard.png" alt="deck"></div>
+    </div>
+    <button class="draw-btn" id="drawBtn">✦ หยิบไพ่</button>
+  </div>
+
+  <div class="spread-area" id="spreadArea"></div>
+
+  <div class="reading-panel" id="readingPanel">
+    <h3>📖 คำทำนาย</h3>
+    <div id="readingList"></div>
+    <div class="reading-summary" id="readingSummary"></div>
+  </div>
+
+  <button class="reset-btn" id="resetBtn" style="display:none">↺ เริ่มใหม่</button>
+</div>
+
+<script>
+/* ════════════════════════════════
+   CARD DATA  (78 cards, no reversed)
+   ════════════════════════════════ */
+const CARDS = [
+
+  /* ── Major Arcana ── */
+  { th:"นักเดินทาง",     en:"The Fool",           suit:"Major Arcana", img:"01_22Arcana/00_TheFool.png",
+    meaning:"จุดเริ่มต้นใหม่ที่เต็มไปด้วยความเป็นไปได้ จงเปิดใจก้าวออกไปด้วยความเชื่อมั่น โอกาสดีรออยู่ข้างหน้า" },
+  { th:"นักมายากล",      en:"The Magician",        suit:"Major Arcana", img:"01_22Arcana/01_TheMagician.png",
+    meaning:"คุณมีทรัพยากรและความสามารถพร้อมแล้ว ถึงเวลาลงมือทำ ความสำเร็จอยู่ในมือคุณแล้ว" },
+  { th:"นักบวชหญิง",     en:"The High Priestess",  suit:"Major Arcana", img:"01_22Arcana/02_TheHighPriestess.png",
+    meaning:"ฟังเสียงภายในของคุณ สัญชาตญาณกำลังนำทาง ความปัญญาซ่อนอยู่ในความเงียบ" },
+  { th:"จักรพรรดินี",    en:"The Empress",          suit:"Major Arcana", img:"01_22Arcana/03_TheEmpress.png",
+    meaning:"ช่วงเวลาแห่งความสมบูรณ์และความรัก พลังงานสร้างสรรค์กำลังเบ่งบาน ดูแลตัวเองและคนรอบข้าง" },
+  { th:"จักรพรรดิ",      en:"The Emperor",          suit:"Major Arcana", img:"01_22Arcana/04_TheEmperor.png",
+    meaning:"ถึงเวลาสร้างรากฐานที่มั่นคง ใช้ความสามารถในการวางแผนและควบคุมสถานการณ์อย่างมีระเบียบ" },
+  { th:"นักบวชชาย",      en:"The Hierophant",       suit:"Major Arcana", img:"01_22Arcana/05_TheHierophant.png",
+    meaning:"การเรียนรู้จากผู้มีประสบการณ์จะช่วยได้มาก ประเพณีและระเบียบวินัยมีคุณค่าในขณะนี้" },
+  { th:"คู่รัก",          en:"The Lovers",           suit:"Major Arcana", img:"01_22Arcana/06_TheLovers.png",
+    meaning:"ความสัมพันธ์ที่ดีหรือการตัดสินใจสำคัญกำลังรอคุณ จงเลือกด้วยใจที่บริสุทธิ์และตรงไปตรงมา" },
+  { th:"รถศึก",           en:"The Chariot",          suit:"Major Arcana", img:"01_22Arcana/07_TheChariot.png",
+    meaning:"คุณกำลังมุ่งหน้าสู่ชัยชนะด้วยความมุ่งมั่นและวินัย ควบคุมทิศทางและเดินหน้าสู่เป้าหมาย" },
+  { th:"ความแข็งแกร่ง",  en:"Strength",             suit:"Major Arcana", img:"01_22Arcana/08_Strength.png",
+    meaning:"ความแข็งแกร่งที่แท้จริงอยู่ที่ความอ่อนโยนและความเมตตา คุณมีพลังเพียงพอในการผ่านช่วงเวลานี้" },
+  { th:"ฤาษี",            en:"The Hermit",           suit:"Major Arcana", img:"01_22Arcana/09_TheHermit.png",
+    meaning:"เวลานี้เหมาะสำหรับการอยู่กับตัวเองและค้นหาคำตอบภายใน ปัญญาอยู่ในความเงียบและการใคร่ครวญ" },
+  { th:"วงล้อโชคชะตา",   en:"Wheel of Fortune",     suit:"Major Arcana", img:"01_22Arcana/10_TheWheelOfFortune.png",
+    meaning:"โชคกำลังเปลี่ยน สิ่งดีๆ กำลังจะมาถึง จังหวะชีวิตกำลังหมุนไปในทิศทางที่ดีขึ้น" },
+  { th:"ความยุติธรรม",   en:"Justice",              suit:"Major Arcana", img:"01_22Arcana/11_Justice.png",
+    meaning:"ความยุติธรรมจะมาถึง การกระทำส่งผลตามมา ถึงเวลาตัดสินใจด้วยความเป็นธรรมและสติ" },
+  { th:"ชายแขวนคอ",      en:"The Hanged Man",       suit:"Major Arcana", img:"01_22Arcana/12_TheHangedMan.png",
+    meaning:"หยุดพักและมองสิ่งต่างๆ จากมุมใหม่ การรอคอยอย่างมีสติจะทำให้เข้าใจสิ่งสำคัญมากขึ้น" },
+  { th:"มัจจุราช",        en:"Death",                suit:"Major Arcana", img:"01_22Arcana/13_Death.png",
+    meaning:"บทหนึ่งกำลังสิ้นสุดเพื่อเปิดทางสู่สิ่งใหม่ อย่ากลัวการเปลี่ยนแปลง มันจำเป็นต่อการเติบโต" },
+  { th:"การผสมผสาน",     en:"Temperance",           suit:"Major Arcana", img:"01_22Arcana/14_Temperance.png",
+    meaning:"ความสมดุลและความพอเหมาะคือสิ่งสำคัญ ค่อยๆ ทำทีละก้าว อดทนและรอเวลาที่เหมาะสม" },
+  { th:"ซาตาน",           en:"The Devil",            suit:"Major Arcana", img:"01_22Arcana/15_TheDevil.png",
+    meaning:"ระวังการยึดติดกับสิ่งที่ไม่ดีต่อใจ คุณมีพลังที่จะปลดโซ่ตัวเองและเลือกเส้นทางที่ดีกว่า" },
+  { th:"หอคอย",           en:"The Tower",            suit:"Major Arcana", img:"01_22Arcana/16_TheTower.png",
+    meaning:"การเปลี่ยนแปลงกะทันหันทำลายสิ่งที่ไม่มั่นคงออกไปเพื่อสร้างสิ่งใหม่ที่แข็งแกร่งและแท้จริงกว่า" },
+  { th:"ดาว",              en:"The Star",             suit:"Major Arcana", img:"01_22Arcana/17_TheStar.png",
+    meaning:"ความหวังและแสงสว่างกำลังส่องมา หลังพายุมีรุ้งเสมอ สิ่งดีๆ กำลังจะเกิดขึ้นในชีวิต" },
+  { th:"พระจันทร์",       en:"The Moon",             suit:"Major Arcana", img:"01_22Arcana/18_TheMoon.png",
+    meaning:"สิ่งต่างๆ อาจไม่ใช่อย่างที่เห็น ฟังสัญชาตญาณแต่ระวังความกลัวที่ไม่มีเหตุผล ความจริงจะปรากฏ" },
+  { th:"พระอาทิตย์",      en:"The Sun",              suit:"Major Arcana", img:"01_22Arcana/19_TheSun.png",
+    meaning:"ช่วงเวลาแห่งความสุขและความสำเร็จ พลังงานบวกรายล้อมคุณ ทุกสิ่งกำลังสว่างไสวขึ้น" },
+  { th:"การตัดสิน",       en:"Judgement",            suit:"Major Arcana", img:"01_22Arcana/20_Judgement.png",
+    meaning:"ถึงเวลาการตื่นรู้ใหม่และให้อภัยทั้งตัวเองและผู้อื่น ก้าวไปข้างหน้าด้วยใจที่เบาและเปิดกว้าง" },
+  { th:"โลก",             en:"The World",            suit:"Major Arcana", img:"01_22Arcana/21_TheWorld.png",
+    meaning:"ความสำเร็จและความสมบูรณ์อย่างแท้จริง วงจรหนึ่งสิ้นสุดสวยงาม คุณพร้อมสำหรับบทใหม่แล้ว" },
+
+  /* ── Cups ── */
+  { th:"เอซออฟคัพส์",        en:"Ace of Cups",        suit:"Cups · ถ้วย", img:"02_Cups/Cups01_AceOfCups.png",
+    meaning:"จุดเริ่มต้นของความรักและความรู้สึกใหม่ หัวใจเปิดรับความสุขและความเมตตาที่กำลังหลั่งไหลเข้ามา" },
+  { th:"ทูออฟคัพส์",          en:"Two of Cups",        suit:"Cups · ถ้วย", img:"02_Cups/Cups02_TwoOfCups.png",
+    meaning:"ความสัมพันธ์ที่ดีและสมดุล มีความเข้าใจซึ่งกันและกัน เหมาะสำหรับการเริ่มต้นความสัมพันธ์ใหม่" },
+  { th:"ทรีออฟคัพส์",         en:"Three of Cups",      suit:"Cups · ถ้วย", img:"02_Cups/Cups03_ThreeOfCups.png",
+    meaning:"ความสนุกสนาน มิตรภาพ และการเฉลิมฉลอง ล้อมรอบด้วยผู้คนที่รักและสนับสนุนคุณ" },
+  { th:"โฟร์ออฟคัพส์",        en:"Four of Cups",       suit:"Cups · ถ้วย", img:"02_Cups/Cups04_FourOfCups.png",
+    meaning:"ช่วงเวลาของการพิจารณาทบทวน อาจรู้สึกเบื่อหน่ายหรือไม่พอใจ ลองมองหาโอกาสที่ซ่อนอยู่รอบตัว" },
+  { th:"ไฟว์ออฟคัพส์",        en:"Five of Cups",       suit:"Cups · ถ้วย", img:"02_Cups/Cups05_FiveOfCups.png",
+    meaning:"ความเสียใจและความสูญเสีย แต่ยังมีสิ่งดีเหลืออยู่ หันมามองสิ่งที่ยังอยู่แทนสิ่งที่จากไป" },
+  { th:"ซิกซ์ออฟคัพส์",       en:"Six of Cups",        suit:"Cups · ถ้วย", img:"02_Cups/Cups06_SixOfCups.png",
+    meaning:"ความทรงจำที่ดี ความบริสุทธิ์ใจ อาจมีสิ่งจากอดีตกลับมา หรือความสุขแบบเรียบง่ายกำลังรออยู่" },
+  { th:"เซเว่นออฟคัพส์",      en:"Seven of Cups",      suit:"Cups · ถ้วย", img:"02_Cups/Cups07_SevenOfCups.png",
+    meaning:"จินตนาการและตัวเลือกมากมาย ระวังอย่าหลงไปกับสิ่งลวงตา โฟกัสที่สิ่งที่สำคัญจริงๆ" },
+  { th:"เอทออฟคัพส์",         en:"Eight of Cups",      suit:"Cups · ถ้วย", img:"02_Cups/Cups08_EightOfCups.png",
+    meaning:"ถึงเวลาปล่อยวางสิ่งที่ไม่ทำให้มีความสุขและออกเดินทางหาสิ่งที่ตรงใจมากกว่า" },
+  { th:"ไนน์ออฟคัพส์",        en:"Nine of Cups",       suit:"Cups · ถ้วย", img:"02_Cups/Cups09_NineOfCups.png",
+    meaning:"ความปรารถนาสำเร็จและความพึงพอใจ ไพ่แห่งความสุข ขอพรของคุณกำลังจะเป็นจริง" },
+  { th:"เทนออฟคัพส์",         en:"Ten of Cups",        suit:"Cups · ถ้วย", img:"02_Cups/Cups10_TenOfCups.png",
+    meaning:"ความสุขในครอบครัวและความสมบูรณ์ทางอารมณ์ ความรักที่แท้จริงและความสงบสุขกำลังรายล้อม" },
+  { th:"เพจออฟคัพส์",         en:"Page of Cups",       suit:"Cups · ถ้วย", img:"02_Cups/CupsPage_PageOfCups.png",
+    meaning:"ข่าวดีด้านความรักและความสัมพันธ์ เปิดใจรับความคิดสร้างสรรค์และสัญชาตญาณที่ดี" },
+  { th:"ไนท์ออฟคัพส์",        en:"Knight of Cups",     suit:"Cups · ถ้วย", img:"02_Cups/CupsKnight_KnightOfCups.png",
+    meaning:"โรแมนติกและไล่ตามความฝัน มีเสน่ห์และเปี่ยมด้วยความรู้สึก ทำตามใจที่บอก" },
+  { th:"ควีนออฟคัพส์",        en:"Queen of Cups",      suit:"Cups · ถ้วย", img:"02_Cups/CupsQueen_QueenOfCups.png",
+    meaning:"เห็นอกเห็นใจและเข้าใจผู้อื่นอย่างลึกซึ้ง มีสัญชาตญาณแข็งแกร่งและใจดีต่อทุกคน" },
+  { th:"คิงออฟคัพส์",         en:"King of Cups",       suit:"Cups · ถ้วย", img:"02_Cups/CupsKing_KingOfCups.png",
+    meaning:"สุขุมและมีวุฒิภาวะทางอารมณ์ เป็นที่พึ่งพิงได้ ใจดีแต่ก็มีขอบเขตที่ชัดเจน" },
+
+  /* ── Pentacles ── */
+  { th:"เอซออฟเพนทาเคิลส์",   en:"Ace of Pentacles",    suit:"Pentacles · เหรียญ", img:"03_Pentacles/Pentacles01_AceOfPentacles.png",
+    meaning:"โอกาสใหม่ด้านการเงินหรือการงาน รากฐานที่มั่นคงกำลังก่อตัว ถึงเวลาลงทุนในตัวเองและอนาคต" },
+  { th:"ทูออฟเพนทาเคิลส์",    en:"Two of Pentacles",    suit:"Pentacles · เหรียญ", img:"03_Pentacles/Pentacles02_TwoOfPentacles.png",
+    meaning:"จัดการหลายสิ่งพร้อมกัน ความสมดุลระหว่างงานและชีวิตส่วนตัว ยืดหยุ่นและปรับตัวได้ดี" },
+  { th:"ทรีออฟเพนทาเคิลส์",   en:"Three of Pentacles",  suit:"Pentacles · เหรียญ", img:"03_Pentacles/Pentacles03_ThreeOfPentacles.png",
+    meaning:"การทำงานเป็นทีมนำสู่ความสำเร็จ ทักษะและความพยายามของคุณได้รับการยอมรับ" },
+  { th:"โฟร์ออฟเพนทาเคิลส์",  en:"Four of Pentacles",   suit:"Pentacles · เหรียญ", img:"03_Pentacles/Pentacles04_FourOfPentacles.png",
+    meaning:"รักษาสิ่งที่มีอยู่และระมัดระวังการเงิน แต่อย่ายึดติดจนเกินไปจนกลัวที่จะเติบโต" },
+  { th:"ไฟว์ออฟเพนทาเคิลส์",  en:"Five of Pentacles",   suit:"Pentacles · เหรียญ", img:"03_Pentacles/Pentacles05_FiveOfPentacles.png",
+    meaning:"ช่วงเวลายากด้านการเงินหรือทรัพยากร อย่าลังเลที่จะขอความช่วยเหลือ สิ่งดีกำลังจะดีขึ้น" },
+  { th:"ซิกซ์ออฟเพนทาเคิลส์", en:"Six of Pentacles",    suit:"Pentacles · เหรียญ", img:"03_Pentacles/Pentacles06_SixOfPentacles.png",
+    meaning:"การแบ่งปันและความเอื้อเฟื้อเผื่อแผ่ สิ่งที่ให้ออกไปจะกลับมาหาคุณหลายเท่า" },
+  { th:"เซเว่นออฟเพนทาเคิลส์",en:"Seven of Pentacles",  suit:"Pentacles · เหรียญ", img:"03_Pentacles/Pentacles07_SevenOfPentacles.png",
+    meaning:"ผลตอบแทนจากการลงทุนและความอดทน สิ่งที่ทำมาอย่างยาวนานกำลังจะออกดอกผล" },
+  { th:"เอทออฟเพนทาเคิลส์",   en:"Eight of Pentacles",  suit:"Pentacles · เหรียญ", img:"03_Pentacles/Pentacles08_EightOfPentacles.png",
+    meaning:"ทำงานหนักและพัฒนาทักษะอย่างต่อเนื่อง ความเชี่ยวชาญเกิดจากความทุ่มเทและการฝึกฝน" },
+  { th:"ไนน์ออฟเพนทาเคิลส์",  en:"Nine of Pentacles",   suit:"Pentacles · เหรียญ", img:"03_Pentacles/Pentacles09_NineOfPentacles.png",
+    meaning:"ความมั่งคั่งและความสำเร็จส่วนตัวที่สร้างขึ้นเอง เพลิดเพลินกับผลของความพยายามของคุณ" },
+  { th:"เทนออฟเพนทาเคิลส์",   en:"Ten of Pentacles",    suit:"Pentacles · เหรียญ", img:"03_Pentacles/Pentacles10_TenOfPentacles.png",
+    meaning:"ความมั่นคงในระยะยาวและความสุขของครอบครัว มรดกที่ดีงามกำลังถูกสร้างและส่งต่อ" },
+  { th:"เพจออฟเพนทาเคิลส์",   en:"Page of Pentacles",   suit:"Pentacles · เหรียญ", img:"03_Pentacles/PentaclesPage_PageOfPentacles.png",
+    meaning:"เริ่มต้นเรียนรู้ทักษะใหม่หรือโอกาสทางธุรกิจ ความขยันและความตั้งใจจะนำไปสู่ผลลัพธ์ที่ดี" },
+  { th:"ไนท์ออฟเพนทาเคิลส์",  en:"Knight of Pentacles", suit:"Pentacles · เหรียญ", img:"03_Pentacles/PentaclesKnight_KnightOfPentacles.png",
+    meaning:"มุ่งมั่น ขยัน และเชื่อถือได้ ความอดทนและความสม่ำเสมอคือกุญแจสู่ความสำเร็จ" },
+  { th:"ควีนออฟเพนทาเคิลส์",  en:"Queen of Pentacles",  suit:"Pentacles · เหรียญ", img:"03_Pentacles/PentaclesQueen_QueenOfPentacles.png",
+    meaning:"ใจดี ร่ำรวย และดูแลคนรอบข้างได้ดี สร้างสภาพแวดล้อมที่อบอุ่นและมั่นคงให้ทุกคน" },
+  { th:"คิงออฟเพนทาเคิลส์",   en:"King of Pentacles",   suit:"Pentacles · เหรียญ", img:"03_Pentacles/PentaclesKing_KingOfPentacles.png",
+    meaning:"ประสบความสำเร็จในธุรกิจและการเงิน มั่นคง เชื่อถือได้ และเป็นผู้นำที่ดีให้คนรอบข้าง" },
+
+  /* ── Wands ── */
+  { th:"เอซออฟแวนด์ส",        en:"Ace of Wands",        suit:"Wands · ไม้เท้า", img:"04_Wands/Wands01_AceOfWands.png",
+    meaning:"แรงบันดาลใจใหม่และพลังงานเริ่มต้น ความคิดสร้างสรรค์กำลังลุกโชน ถึงเวลาเริ่มโปรเจกต์ใหม่" },
+  { th:"ทูออฟแวนด์ส",          en:"Two of Wands",        suit:"Wands · ไม้เท้า", img:"04_Wands/Wands02_TwoOfWands.png",
+    meaning:"วางแผนอนาคตและมองการณ์ไกล โลกกำลังรอคุณอยู่ ถึงเวลากำหนดทิศทางและเดินหน้า" },
+  { th:"ทรีออฟแวนด์ส",         en:"Three of Wands",      suit:"Wands · ไม้เท้า", img:"04_Wands/Wands03_ThreeOfWands.png",
+    meaning:"ขยายตัวและรอผลจากสิ่งที่ทำไปแล้ว โอกาสใหม่จากภายนอกกำลังเดินทางมาหาคุณ" },
+  { th:"โฟร์ออฟแวนด์ส",        en:"Four of Wands",       suit:"Wands · ไม้เท้า", img:"04_Wands/Wands04_FourOfWands.png",
+    meaning:"การเฉลิมฉลองและความสำเร็จ บ้านและครอบครัวนำความสุข สร้างรากฐานที่อบอุ่นและมั่นคง" },
+  { th:"ไฟว์ออฟแวนด์ส",        en:"Five of Wands",       suit:"Wands · ไม้เท้า", img:"04_Wands/Wands05_FiveOfWands.png",
+    meaning:"การแข่งขันและความขัดแย้งเล็กน้อย ใช้พลังงานนี้เป็นแรงผลักดัน ไม่ใช่ทำให้หมดแรง" },
+  { th:"ซิกซ์ออฟแวนด์ส",       en:"Six of Wands",        suit:"Wands · ไม้เท้า", img:"04_Wands/Wands06_SixOfWands.png",
+    meaning:"ชัยชนะและการยอมรับจากผู้อื่น ความสำเร็จที่ทำงานหนักมาถูกมองเห็นและได้รับการชื่นชม" },
+  { th:"เซเว่นออฟแวนด์ส",      en:"Seven of Wands",      suit:"Wands · ไม้เท้า", img:"04_Wands/Wands07_SevenOfWands.png",
+    meaning:"ยืนหยัดและปกป้องจุดยืนของตัวเอง คุณมีข้อได้เปรียบ จงกล้าหาญและไม่ยอมแพ้ง่ายๆ" },
+  { th:"เอทออฟแวนด์ส",         en:"Eight of Wands",      suit:"Wands · ไม้เท้า", img:"04_Wands/Wands08_EightOfWands.png",
+    meaning:"ทุกอย่างเคลื่อนไหวเร็วมาก ข่าวสารและโอกาสกำลังมาถึง เตรียมพร้อมรับการเปลี่ยนแปลงที่รวดเร็ว" },
+  { th:"ไนน์ออฟแวนด์ส",        en:"Nine of Wands",       suit:"Wands · ไม้เท้า", img:"04_Wands/Wands09_NineOfWands.png",
+    meaning:"เกือบถึงเส้นชัยแล้ว อดทนอีกนิด แม้เหนื่อยแต่คุณแข็งแกร่งพอที่จะผ่านไปได้" },
+  { th:"เทนออฟแวนด์ส",         en:"Ten of Wands",        suit:"Wands · ไม้เท้า", img:"04_Wands/Wands10_TenOfWands.png",
+    meaning:"แบกรับความรับผิดชอบมากเกินไป ถึงเวลาปล่อยบ้าง มอบหมายงานและลดภาระให้กับตัวเอง" },
+  { th:"เพจออฟแวนด์ส",         en:"Page of Wands",       suit:"Wands · ไม้เท้า", img:"04_Wands/WandsPage_PageOfWands.png",
+    meaning:"ข่าวดีและความตื่นเต้นกำลังมาถึง พลังงานและความกระตือรือร้นใหม่กำลังจุดประกาย" },
+  { th:"ไนท์ออฟแวนด์ส",        en:"Knight of Wands",     suit:"Wands · ไม้เท้า", img:"04_Wands/WandsKnight_KnightOfWands.png",
+    meaning:"กล้าหาญ รวดเร็ว และเต็มไปด้วยพลัง ถึงเวลาลงมือทำด้วยความกล้าและความมั่นใจ" },
+  { th:"ควีนออฟแวนด์ส",        en:"Queen of Wands",      suit:"Wands · ไม้เท้า", img:"04_Wands/WandsQueen_QueenOfWands.png",
+    meaning:"มีเสน่ห์ มั่นใจ และเป็นแรงบันดาลใจให้คนรอบข้าง ใช้ความกล้าและความคิดสร้างสรรค์" },
+  { th:"คิงออฟแวนด์ส",         en:"King of Wands",       suit:"Wands · ไม้เท้า", img:"04_Wands/WandsKing_KingOfWands.png",
+    meaning:"มีวิสัยทัศน์ เป็นผู้นำที่สร้างแรงบันดาลใจ ใช้พลังและความคิดสร้างสรรค์นำทีมสู่ความสำเร็จ" },
+
+  /* ── Swords ── */
+  { th:"เอซออฟซอร์ดส์",        en:"Ace of Swords",       suit:"Swords · ดาบ", img:"05_Swords/Swords01_AceOfSwords.png",
+    meaning:"ความคิดที่ชัดเจนและความจริงที่กำลังจะปรากฏ ถึงเวลาตัดสินใจด้วยสติปัญญาและความกล้า" },
+  { th:"ทูออฟซอร์ดส์",          en:"Two of Swords",       suit:"Swords · ดาบ", img:"05_Swords/Swords02_TwoOfSwords.png",
+    meaning:"ตัดสินใจไม่ได้หรือหลีกเลี่ยงความจริง เปิดใจรับข้อมูลทั้งหมดก่อนที่จะเลือกทิศทาง" },
+  { th:"ทรีออฟซอร์ดส์",         en:"Three of Swords",     suit:"Swords · ดาบ", img:"05_Swords/Swords03_ThreeOfSwords.png",
+    meaning:"ความเจ็บปวดและการสูญเสียที่ต้องผ่านไป ยอมรับความรู้สึกและให้เวลาตัวเองได้รักษาตัว" },
+  { th:"โฟร์ออฟซอร์ดส์",        en:"Four of Swords",      suit:"Swords · ดาบ", img:"05_Swords/Swords04_FourOfSwords.png",
+    meaning:"หยุดพักและฟื้นฟูร่างกายจิตใจ ความเงียบสงบในตอนนี้จะทำให้กลับมาแข็งแกร่งกว่าเดิม" },
+  { th:"ไฟว์ออฟซอร์ดส์",        en:"Five of Swords",      suit:"Swords · ดาบ", img:"05_Swords/Swords05_FiveOfSwords.png",
+    meaning:"ความขัดแย้งและความพ่ายแพ้ที่อาจเกิดขึ้น ระวังคนรอบข้างและเลือกการต่อสู้ที่คุ้มค่า" },
+  { th:"ซิกซ์ออฟซอร์ดส์",       en:"Six of Swords",       suit:"Swords · ดาบ", img:"05_Swords/Swords06_SixOfSwords.png",
+    meaning:"เดินหน้าต่อจากช่วงเวลายาก ชีวิตกำลังสงบลงและมีทิศทางที่ดีขึ้นรออยู่ข้างหน้า" },
+  { th:"เซเว่นออฟซอร์ดส์",      en:"Seven of Swords",     suit:"Swords · ดาบ", img:"05_Swords/Swords07_SevenOfSwords.png",
+    meaning:"ระวังการหลอกลวงหรือการหลีกเลี่ยงปัญหา ความซื่อสัตย์และความกล้าเผชิญความจริงสำคัญที่สุด" },
+  { th:"เอทออฟซอร์ดส์",         en:"Eight of Swords",     suit:"Swords · ดาบ", img:"05_Swords/Swords08_EightOfSwords.png",
+    meaning:"รู้สึกติดกับดักหรือจำกัดตัวเอง ส่วนใหญ่อุปสรรคอยู่ในความคิด คุณมีพลังปลดปล่อยตัวเองได้" },
+  { th:"ไนน์ออฟซอร์ดส์",        en:"Nine of Swords",      suit:"Swords · ดาบ", img:"05_Swords/Swords09_NineOfSwords.png",
+    meaning:"ความกังวลและความกลัวกำลังรบกวนจิตใจ ส่วนใหญ่แย่กว่าความเป็นจริง ให้เวลาตัวเองหายใจ" },
+  { th:"เทนออฟซอร์ดส์",         en:"Ten of Swords",       suit:"Swords · ดาบ", img:"05_Swords/Swords10_TenOfSwords.png",
+    meaning:"จุดจบของวัฏจักรที่เจ็บปวด แต่หลังจากนี้มีแต่จะดีขึ้น รุ่งอรุณใหม่กำลังจะมาถึง" },
+  { th:"เพจออฟซอร์ดส์",         en:"Page of Swords",      suit:"Swords · ดาบ", img:"05_Swords/SwordsPage_PageOfSwords.png",
+    meaning:"ความอยากรู้อยากเห็นและความคิดที่ว่องไว ระวังการพูดโดยไม่ยั้งคิด ใช้ปัญญาอย่างระมัดระวัง" },
+  { th:"ไนท์ออฟซอร์ดส์",        en:"Knight of Swords",    suit:"Swords · ดาบ", img:"05_Swords/SwordsKnight_KnightOfSwords.png",
+    meaning:"ฉลาดและเด็ดขาด แต่อาจเร่งรีบเกินไป ใช้ความคิดให้รอบคอบก่อนลงมือและพูดจาออกไป" },
+  { th:"ควีนออฟซอร์ดส์",        en:"Queen of Swords",     suit:"Swords · ดาบ", img:"05_Swords/SwordsQueen_QueenOfSwords.png",
+    meaning:"เฉียบคม มีไหวพริบ และเป็นอิสระ ใช้ปัญญาและประสบการณ์ในการตัดสินใจอย่างเที่ยงตรง" },
+  { th:"คิงออฟซอร์ดส์",         en:"King of Swords",      suit:"Swords · ดาบ", img:"05_Swords/SwordsKing_KingOfSwords.png",
+    meaning:"มีอำนาจและใช้ปัญญาในการตัดสิน ยุติธรรมและเที่ยงตรง เป็นผู้นำที่พิจารณาทุกอย่างด้วยเหตุผล" }
+];
+
+/* ── Spread configs ── */
+const SPREADS = {
+  1: { positions: ["คำตอบ"] },
+  3: { positions: ["อดีต", "ปัจจุบัน", "อนาคต"] },
+  5: { positions: ["สถานการณ์", "อุปสรรค", "รากฐาน", "ภายใน", "ผลลัพธ์"] }
+};
+
+const SUMMARIES = {
+  3: (cards) =>
+    `อดีตของคุณถูกหล่อหลอมโดย "${cards[0].th}" ปัจจุบันกำลังเผชิญกับพลังของ "${cards[1].th}" ` +
+    `และอนาคตชี้ไปที่ "${cards[2].th}" จงใช้บทเรียนจากอดีตเป็นแรงผลักดันและเชื่อมั่นในเส้นทางของคุณ`,
+  5: (cards) =>
+    `สถานการณ์โดยรวมถูกกำหนดโดย "${cards[0].th}" มีอุปสรรคจาก "${cards[1].th}" ` +
+    `รากฐานอยู่ที่ "${cards[2].th}" ภายในบอกถึง "${cards[3].th}" ` +
+    `และผลลัพธ์สุดท้ายชี้ไปที่ "${cards[4].th}" จงเชื่อในพลังของตัวเองและก้าวเดินต่อไปอย่างมั่นใจ`
+};
+
+/* ── State ── */
+let currentSpread = 1;
+let drawnCards    = [];
+let flippedCount  = 0;
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* ── DOM refs ── */
+const spreadBtns   = document.querySelectorAll('.spread-btn');
+const drawBtn      = document.getElementById('drawBtn');
+const spreadArea   = document.getElementById('spreadArea');
+const readingPanel = document.getElementById('readingPanel');
+const readingList  = document.getElementById('readingList');
+const readingSummary = document.getElementById('readingSummary');
+const resetBtn     = document.getElementById('resetBtn');
+const instruction  = document.getElementById('instruction');
+
+/* ── Spread select ── */
+spreadBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    spreadBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentSpread = parseInt(btn.dataset.spread);
+    reset();
+  });
+});
+
+/* ── Draw ── */
+drawBtn.addEventListener('click', () => {
+  if (drawnCards.length) return;
+  drawnCards = shuffle(CARDS).slice(0, currentSpread);
+  flippedCount = 0;
+  renderSpread();
+  drawBtn.disabled = true;
+  instruction.textContent = 'กดที่ไพ่แต่ละใบเพื่อเปิดดูความหมาย ✨';
+  resetBtn.style.display = 'inline-block';
+});
+
+/* ── Render ── */
+function renderSpread() {
+  spreadArea.innerHTML = '';
+  readingPanel.classList.remove('visible');
+  readingList.innerHTML = '';
+  readingSummary.classList.remove('visible');
+
+  const positions = SPREADS[currentSpread].positions;
+  drawnCards.forEach((card, i) => {
+    const slot = document.createElement('div');
+    slot.className = 'card-slot';
+    slot.style.animationDelay = `${i * 0.08}s`;
+
+    const label = document.createElement('div');
+    label.className = 'card-pos-label';
+    label.textContent = positions[i];
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'card-wrapper';
+
+    wrapper.innerHTML = `
+      <div class="card-inner">
+        <div class="card-back">
+          <img src="BackCard.png" alt="card back">
+        </div>
+        <div class="card-face">
+          <img src="${card.img}" alt="${card.th}" loading="lazy">
+        </div>
+      </div>`;
+
+    const nameBelow = document.createElement('div');
+    nameBelow.className = 'card-name-below';
+    nameBelow.innerHTML = `<span class="name-th">${card.th}</span><span class="name-en">${card.en}</span>`;
+
+    wrapper.addEventListener('click', () => flipCard(wrapper, i));
+    slot.appendChild(label);
+    slot.appendChild(wrapper);
+    slot.appendChild(nameBelow);
+    spreadArea.appendChild(slot);
+  });
+}
+
+/* ── Flip ── */
+function flipCard(wrapper, index) {
+  if (wrapper.classList.contains('flipped')) return;
+  wrapper.classList.add('flipped');
+  flippedCount++;
+  addReading(index);
+  if (flippedCount === drawnCards.length) {
+    setTimeout(showSummary, 400);
+  }
+}
+
+/* ── Reading ── */
+function addReading(index) {
+  const card = drawnCards[index];
+  const pos  = SPREADS[currentSpread].positions[index];
+  readingPanel.classList.add('visible');
+
+  const item = document.createElement('div');
+  item.className = 'reading-item';
+  item.innerHTML = `
+    <div class="reading-header">
+      <span class="reading-pos">${pos}</span>
+      <span class="reading-name">${card.th}</span>
+      <span class="reading-suit">${card.suit}</span>
+    </div>
+    <div class="reading-text">${card.meaning}</div>`;
+  readingList.appendChild(item);
+
+  item.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function showSummary() {
+  if (currentSpread > 1) {
+    readingSummary.textContent = '✦  ' + SUMMARIES[currentSpread](drawnCards);
+    readingSummary.classList.add('visible');
+  }
+}
+
+/* ── Reset ── */
+function reset() {
+  drawnCards = [];
+  flippedCount = 0;
+  spreadArea.innerHTML = '';
+  readingPanel.classList.remove('visible');
+  readingList.innerHTML = '';
+  readingSummary.classList.remove('visible');
+  drawBtn.disabled = false;
+  resetBtn.style.display = 'none';
+  instruction.textContent = 'ตั้งใจนึกถึงคำถามที่ต้องการ แล้วกดหยิบไพ่';
+}
+
+resetBtn.addEventListener('click', reset);
+</script>
+</body>
+</html>
